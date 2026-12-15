@@ -4,7 +4,7 @@
 
 ## 快速开始
 
-安装 Node.js 22.12 或更高版本，并通过 rustup 安装 Rust。首次构建需要联网。在项目目录运行以下命令。
+安装 Node.js 22.12 或更高版本，并通过 rustup 安装 Rust。首次构建需联网，并使用 `curl` 和 `tar` 自动获取乐鑫 ROM 和 M5Stack 示例固件。在项目目录运行以下命令。
 
 ```sh
 npm ci
@@ -12,8 +12,7 @@ npm run dev
 ```
 
 1. 打开 [本地模拟器](http://127.0.0.1:8000/)，展开左上角的侧栏。
-2. 在「ROM 与 TF 镜像」中选择 ESP32-S3 ROM（`.elf`）。本地开发时，放在 `.deps/esp32s3_rev0_rom.elf` 的 ROM 会自动加载。
-3. 选择 ESP32-S3 合并固件（`.bin`），点击「启动」。使用双屏固件时，先勾选「AREA512 双屏」。
+2. 点击「启动」运行默认的 [M5Stack User Demo ADV-V0.3](https://github.com/m5stack/M5Cardputer-UserDemo/releases/tag/ADV-V0.3)，也可先选择自己的 ESP32-S3 合并固件（`.bin`）。使用双屏固件时，先勾选「AREA512 双屏」。
 
 ## 常用操作
 

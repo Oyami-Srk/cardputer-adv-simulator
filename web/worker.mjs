@@ -1,6 +1,8 @@
 import { createJitHost } from '@esp32sim/jit';
+import romUrl from '@cardputer/rom?url';
 import wasmUrl from '@cardputer/wasm?url';
 
+let romLoad;
 let wasm;
 let wasmLoad;
 let powered = false;
@@ -33,6 +35,20 @@ function loadWasm() {
     throw error;
   });
   return wasmLoad;
+}
+
+async function fetchRom() {
+  const response = await fetch(romUrl);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+function loadRom() {
+  romLoad ??= fetchRom().catch(() => fetchRom()).catch(cause => {
+    romLoad = undefined;
+    throw new Error('ESP32-S3 ROM 加载失败，请刷新页面后重试', { cause });
+  });
+  return romLoad;
 }
 
 function bytes(length) {
@@ -232,9 +248,9 @@ onmessage = async ({ data }) => {
       booting = true;
       const id = ++generation;
       try {
-        await loadWasm();
+        const [maskRom] = await Promise.all([loadRom(), loadWasm()]);
         await prepareCard(data.selection);
-        const input = withInput(data.rom, data.flash);
+        const input = withInput(maskRom, data.flash);
         try {
           const error = wasm.cardputer_boot(
             ...input.args, Number(data.selection.key !== 'empty'),

@@ -5,8 +5,9 @@
 - [rust-toolchain.toml](../rust-toolchain.toml) 固定 Rust 及 **wasm32-unknown-unknown** 目标。[Cargo.lock](../Cargo.lock) 锁定 Cargo 依赖，构建启用 **--locked**。
 - Cargo 锁定 [esp32sim PR #490](https://github.com/mikroverk/esp32sim/pull/490) 的公开提交 **732166c4**，保留 SPI TX DMA 续传。Vite 通过 **cargo metadata --locked --offline** 定位同一提交中的 JIT。首次构建需要联网拉取源码。升级时同步更新 Cargo.toml 的三个 rev 和 Cargo.lock，重启开发服务器并复核 LCD 显示及 JIT 启动。
 - [.cargo/config.toml](../.cargo/config.toml) 保存 WASM 编译参数。[build.rs](../build.rs) 让 WASM 导出可增长的间接函数表，供 esp32sim JIT 使用。
-- npm 与 pnpm 分别使用 **package-lock.json** 和 **pnpm-lock.yaml** 锁定 Three.js 和 Vite。发布包会附上 Three.js、esp32sim 和 M5Stack 网格的许可证。
-- ESP32-S3 ROM、固件和用户 TF 镜像由使用者在浏览器选择。**npm run build** 调用 Cargo 并将 WASM、锁定版本的 JIT 与网页资源一起打包。
+- npm 与 pnpm 分别使用 **package-lock.json** 和 **pnpm-lock.yaml** 锁定 Three.js 和 Vite。构建时从 Cargo 锁定的 esp32sim 源码目录读取 MIT 许可证，和 Three.js、M5Stack 网格的许可证一起发布。
+- ESP32-S3 ROM 取自乐鑫 [esp-rom-elfs 20260528](https://github.com/espressif/esp-rom-elfs/releases/tag/20260528) 的 **esp32s3_rev0_rom.elf**，SHA-256 为 `c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd`。[乐鑫授权说明](https://github.com/espressif/esp-rom-elfs/blob/20260528/README.md#copyrights-and-license)列明 ELF 采用 Apache-2.0。Vite 在开发和构建时调用 [tools/assets.mjs](../tools/assets.mjs)，从乐鑫 GitHub Release 或官方镜像获取压缩包，分别校验压缩包和 ELF 的 SHA-256。仅缓存校验通过的 S3 文件到 `target/browser/`，随站点发布 ROM 和[许可证](../tools/LICENSE-esp-rom-elfs)，Git 不跟踪 ROM。**npm run build** 调用 Cargo 并将 WASM、锁定版本的 JIT 与网页资源一起打包。
+- 默认固件来自 [M5Stack User Demo ADV-V0.3](https://github.com/m5stack/M5Cardputer-UserDemo/releases/tag/ADV-V0.3)。开发和构建时校验发布文件的 SHA-256 并缓存到 `target/browser/`，发布包包含固件及[项目许可证](../tools/LICENSE-M5Cardputer-UserDemo)。用户选择本地固件时跳过默认固件请求。
 
 ## 设备模型
 
@@ -28,7 +29,7 @@
 
 ## 浏览器与 WASM 的边界
 
-**app.mjs** 负责 DOM、设备输入和文件。启动时把 ROM、固件和 TF 的 ArrayBuffer 移交给 Module Worker。Worker 管理唯一的模拟实例，通过 **booted**、**frame**、**tf** 和 **error** 消息返回结果。调试显示时先在 DevTools 查看 Worker 是否收到了 **boot**，再检查串口与帧消息。
+**app.mjs** 负责 DOM、设备输入和文件。启动时将固件和 TF 卡配置交给 Module Worker。Worker 首次启动时从本站并行加载 ROM 和 WASM。同一页面后续启动复用已验证的 ROM，失败后可再次点击启动。Worker 管理唯一的模拟实例，通过 **booted**、**frame**、**tf** 和 **error** 消息返回结果。调试显示时先在 DevTools 查看 Worker 是否收到了 **boot**，再检查串口与帧消息。
 
 **worker.mjs** 通过 **cardputer_alloc** 在 WASM 内分配输入空间，通过 **cardputer_free** 释放。二进制接口以指针和长度传递数据。**cardputer_frame** 返回 RGB565，Worker 将它转换为 RGBA 后把独立缓冲区移交给主线程。**cardputer_bytes** 的地址指向复用的输出缓冲区，串口、错误和 TF 数据都应在下一次调用重写缓冲区前解码或复制。WASM 内存增长后应重新创建视图。
 
@@ -48,7 +49,7 @@
 
 1. 执行 **npm ci** 和 **npm run build**。用 **cargo fmt --check** 检查项目 Rust 源码。
 2. 执行 **npm run dev**，修改 CSS 并确认页面样式原地更新。修改本项目 Rust 源码，确认 Cargo 重建成功后 Vite 才刷新页面。
-3. 执行 **npm run preview** 并选用 ROM 和已知固件。官方 Demo 取消勾选 AREA512，AREA512 固件勾选双屏。检查显示、键盘、TF 保存，以及重新选择本地合并固件（.bin）后启动。
+3. 执行 **npm run preview**，直接启动默认固件。官方 Demo 取消勾选 AREA512，AREA512 固件勾选双屏。检查显示、键盘、TF 保存，以及重新选择本地合并固件（.bin）后启动。
 
 ## 板型自动识别
 

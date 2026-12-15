@@ -29,7 +29,12 @@
       <label class="toggle" title="关闭设备后可切换，点击启动应用新配置"><input id="area" type="checkbox">AREA512 双屏</label>
       <label id="hinge-control" class="hinge">外屏铰链 <input id="hinge" type="range" min="0" max="120" value="120"><output id="angle" for="hinge">120°</output></label>
       <section aria-label="启动设置">
-        <label class="file">固件<input id="firmware" type="file" accept=".bin"></label>
+        <div class="actions">
+          <button id="choose-firmware">选择固件</button>
+          <button id="use-demo" hidden>恢复默认</button>
+          <input id="firmware" type="file" accept=".bin" hidden>
+        </div>
+        <small id="firmware-name" aria-live="polite">M5Stack User Demo ADV-V0.3</small>
         <div class="actions">
           <button id="boot" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>启动</button>
           <button id="pause" disabled>暂停</button>
@@ -46,8 +51,7 @@
         <button aria-controls="serial" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></svg>串口</button>
       </nav>
       <details>
-        <summary>ROM 与 TF 镜像</summary>
-        <label class="file">ROM<input id="rom" type="file" accept=".elf" aria-label="ESP32-S3 ROM（可选）"></label>
+        <summary>TF 卡</summary>
         <label class="file">TF 镜像<input id="sd" type="file" accept=".img,.bin"></label>
         <label class="toggle"><input id="noSd" type="checkbox">空卡槽</label>
         <button id="save" disabled>保存 TF</button>

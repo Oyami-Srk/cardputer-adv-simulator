@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { prepareDemo, prepareRom } from './tools/assets.mjs';
 
 const project = fileURLToPath(new URL('.', import.meta.url));
 const web = join(project, 'web');
@@ -11,12 +12,12 @@ const triple = 'wasm32-unknown-unknown';
 const wasm = join(project, target, triple, 'release/cardputer_sim.wasm');
 
 // The JS host and the Rust JIT must come from the same locked revision.
-function jitPath() {
+function esp32simRoot() {
   const metadata = JSON.parse(execFileSync('cargo', [
     'metadata', '--locked', '--offline', '--format-version=1', '--filter-platform', triple,
   ], { cwd: project, encoding: 'utf8' }));
   const soc = metadata.packages.find(pkg => pkg.name === 'esp32s3');
-  return join(dirname(soc.manifest_path), '../web/wasm/jit.mjs');
+  return dirname(dirname(soc.manifest_path));
 }
 
 function buildWasm() {
@@ -67,41 +68,20 @@ function watchRust() {
   };
 }
 
-function localRom() {
-  function register(server) {
-    server.middlewares.use(async (request, response, next) => {
-      if (request.method !== 'GET' || request.url !== '/esp32s3-rom.elf') return next();
-      if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(request.socket.remoteAddress)) {
-        response.writeHead(404).end();
-        return;
-      }
-      try {
-        const rom = await readFile(join(project, '.deps/esp32s3_rev0_rom.elf'));
-        response.writeHead(200, {
-          'Content-Type': 'application/octet-stream',
-          'Cache-Control': 'no-store',
-        }).end(rom);
-      } catch (error) {
-        if (error.code !== 'ENOENT') return next(error);
-        response.writeHead(404).end();
-      }
-    });
-  }
-  return { name: 'cardputer-local-rom', configureServer: register, configurePreviewServer: register };
-}
-
-function licenseNotices() {
+function licenseNotices(simRoot) {
   const files = {
-    'LICENSE-esp32sim': 'LICENSE-esp32sim',
-    'LICENSE-M5Stack': 'web/assets/LICENSE-M5Stack',
-    'LICENSE-Three': 'node_modules/three/LICENSE',
+    'LICENSE-esp-rom-elfs': join(project, 'tools/LICENSE-esp-rom-elfs'),
+    'LICENSE-M5Cardputer-UserDemo': join(project, 'tools/LICENSE-M5Cardputer-UserDemo'),
+    'LICENSE-esp32sim': join(simRoot, 'LICENSE'),
+    'LICENSE-M5Stack': join(project, 'web/assets/LICENSE-M5Stack'),
+    'LICENSE-Three': join(project, 'node_modules/three/LICENSE'),
   };
   return {
     name: 'cardputer-licenses',
     apply: 'build',
     async generateBundle() {
       for (const [fileName, path] of Object.entries(files)) {
-        const source = await readFile(join(project, path));
+        const source = await readFile(path);
         this.emitFile({ type: 'asset', fileName, source });
       }
     },
@@ -109,14 +89,19 @@ function licenseNotices() {
 }
 
 export default defineConfig(async ({ isPreview }) => {
-  if (isPreview) return { root: web, build: { outDir: join(project, 'dist') }, plugins: [localRom()] };
+  if (isPreview) return { root: web, build: { outDir: join(project, 'dist') } };
   await buildWasm();
-  const jit = jitPath();
+  const rom = prepareRom(join(project, target));
+  const demo = prepareDemo(join(project, target));
+  const simRoot = esp32simRoot();
+  const jit = join(simRoot, 'web/wasm/jit.mjs');
   return {
     root: web,
     base: './',
     resolve: {
       alias: [
+        { find: /^@cardputer\/demo(?=\?|$)/, replacement: demo },
+        { find: /^@cardputer\/rom(?=\?|$)/, replacement: rom },
         { find: /^@cardputer\/wasm(?=\?|$)/, replacement: wasm },
         { find: '@esp32sim/jit', replacement: jit },
       ],
@@ -129,6 +114,6 @@ export default defineConfig(async ({ isPreview }) => {
       watch: { ignored: /[/\\]target[/\\]/ },
     },
     build: { outDir: join(project, 'dist'), emptyOutDir: true },
-    plugins: [watchRust(), localRom(), licenseNotices()],
+    plugins: [watchRust(), licenseNotices(simRoot)],
   };
 });

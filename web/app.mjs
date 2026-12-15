@@ -1,3 +1,4 @@
+import demoUrl from '@cardputer/demo?url';
 import { setupWorkspace } from './workspace.mjs';
 import { setupSkybox } from './skybox.mjs';
 import { downloadTfFile, lockTfEditor, receiveTfEdit, setupTfEditor, tfEditing, tfSelection } from './tf-editor.mjs';
@@ -127,21 +128,28 @@ quick.onclick = event => {
   else if (button.id === 'quick-g0') $('gpio0').click();
 };
 
-async function loadRom(file) {
-  let buffer;
+const firmwareInput = $('firmware');
+const defaultName = $('firmware-name').textContent;
+$('choose-firmware').onclick = () => firmwareInput.click();
+function showFirmware() {
+  const file = firmwareInput.files[0];
+  $('firmware-name').textContent = file?.name ?? defaultName;
+  $('use-demo').hidden = !file;
+}
+firmwareInput.onchange = showFirmware;
+$('use-demo').onclick = () => {
+  firmwareInput.value = '';
+  showFirmware();
+};
+
+async function loadFirmware(file) {
   if (file) {
-    buffer = await file.arrayBuffer();
-  } else {
-    const response = await fetch(new URL('esp32s3-rom.elf', document.baseURI));
-    if (!response.ok) throw new Error(`本地 ROM 请求失败（HTTP ${response.status}），请手动选择 ESP32-S3 ROM (.elf)`);
-    buffer = await response.arrayBuffer();
+    if (!file.name.toLowerCase().endsWith('.bin')) throw new Error('请选择合并固件（.bin）');
+    return file.arrayBuffer();
   }
-  // Static servers may use different ELF MIME types or return the index page on a miss.
-  if (buffer.byteLength < 52 || new DataView(buffer).getUint32(0) !== 0x7f454c46) {
-    throw new Error(file ? 'ROM 需要 ESP32-S3 的 .elf 文件，请在「固件」中选择 .bin'
-      : '未找到有效的本地 ROM，请手动选择 ESP32-S3 ROM (.elf)');
-  }
-  return buffer;
+  const response = await fetch(demoUrl);
+  if (!response.ok) throw new Error(`默认固件加载失败（HTTP ${response.status}）`);
+  return response.arrayBuffer();
 }
 
 async function boot() {
@@ -161,17 +169,10 @@ async function boot() {
   try {
     const area = $('area').checked;
     const virtualWifi = $('virtual-wifi').checked;
-    const romFile = $('rom').files[0];
-    const firmware = $('firmware').files[0];
     const selection = tfSelection();
-    if (!firmware) throw new Error('请选择固件');
-    if (!firmware.name.toLowerCase().endsWith('.bin')) throw new Error('请选择合并固件（.bin）');
     activateSpeaker();
     lockTfEditor(true);
-    const [rom, flash] = await Promise.all([
-      loadRom(romFile),
-      firmware.arrayBuffer(),
-    ]).then(buffers => buffers.map(buffer => new Uint8Array(buffer)));
+    const flash = new Uint8Array(await loadFirmware(firmwareInput.files[0]));
     if (canceled) return;
     paused = false;
     running = false;
@@ -185,8 +186,8 @@ async function boot() {
     lastCycles = 0;
     lastWall = performance.now();
     worker.postMessage(
-      { type: 'boot', rom, flash, selection, area, virtualWifi, g0: g0Sources.size > 0 },
-      [rom.buffer, flash.buffer],
+      { type: 'boot', flash, selection, area, virtualWifi, g0: g0Sources.size > 0 },
+      [flash.buffer],
     );
   } catch (error) {
     $('boot').disabled = false;
@@ -569,4 +570,4 @@ async function loadWorld() {
 loadWorld();
 
 showExternal($('area').checked);
-state('请选择固件');
+state('准备就绪');
