@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#222326">
+  <style>
+    #compact { display: none }
+    @media (max-width: 20px) {
+      #full { display: none }
+      #compact { display: inline }
+    }
+  </style>
+  <rect y="1" width="32" height="30" rx="5"/>
+  <rect x="1" y="2" width="30" height="28" rx="4" fill="#95938e"/>
+  <rect x="1" y="2" width="30" height="26" rx="4" fill="#faf6ed"/>
+  <rect x="4" y="4" width="16" height="10" rx="1.5"/>
+  <path d="m8 7 2 2-2 2m5 0h3" fill="none" stroke="#ff9243" stroke-width="2" stroke-linecap="square"/>
+  <rect x="22" y="4" width="6" height="10" rx="1.5" fill="#ff792e"/>
+  <g id="full">
+    <path d="M2.5 17h27M2.5 20h27M2.5 23h27M6.5 26h7M22.5 26h3"
+          stroke="#222326" stroke-width="2" stroke-dasharray="3 1"/>
+    <path d="M2.5 25h3v2H5a2.5 2 0 0 1-2.5-2ZM14.5 25h7v2h-7z"/>
+    <path fill="#ff792e" d="M2.5 16h3v2h-3zM26.5 25h3a2.5 2 0 0 1-2.5 2h-.5z"/>
+  </g>
+  <g id="compact">
+    <path d="M2 17h28M2 21h28M8 25h16" stroke="#222326" stroke-width="2" stroke-dasharray="4 2"/>
+    <path d="M2 24h4v2H5a3 2 0 0 1-3-2Z"/>
+    <path fill="#ff792e" d="M26 24h4a3 2 0 0 1-3 2h-1z"/>
+  </g>
+</svg>
