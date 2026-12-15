@@ -14,7 +14,7 @@ export function setupWorkspace(focusDevice) {
   }
   sidebar.addEventListener('pointerdown', () => raise(sidebar));
   sidebar.querySelector('header').onclick = event => {
-    if (!event.target.closest('button') && !window.getSelection().toString()) drawer.click();
+    if (!event.target.closest('button, a') && !window.getSelection().toString()) drawer.click();
   };
   drawer.onclick = () => {
     expand(controls.hidden);

@@ -57,9 +57,13 @@ input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
 header, .toggle, .hinge, .quick, .actions, .network-actions, .tf-toolbar, .tf-toolbar form { display: flex; align-items: center; gap: 8px; }
 header { padding: 12px 17px 12px 12px; gap: 12px; }
 #sidebar header > div { min-width: 0; }
-#sidebar header { cursor: pointer; }
-#drawer { width: 39px; height: 39px; padding: 0; color: var(--orange); border-radius: 11px; flex: none; }
+#sidebar header { cursor: pointer; padding: 12px; }
+#drawer, #github { width: 39px; height: 39px; padding: 0; border-radius: 11px; flex: none; }
+#drawer { color: var(--orange); }
 #drawer svg { width: 23px; height: 23px; }
+#github { display: grid; place-items: center; margin-left: auto; color: var(--muted); }
+#github:hover { color: var(--orange); }
+#github svg { width: 25px; height: 25px; fill: currentColor; stroke: none; }
 h1 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 620; letter-spacing: -.45px; }
 h1 b { font-size: .72em; color: var(--orange); letter-spacing: .05em; }
 #status { display: block; max-width: 245px; max-height: 20dvh; overflow: auto; margin-top: 2px; overflow-wrap: anywhere; color: var(--muted); font-size: 12px; }

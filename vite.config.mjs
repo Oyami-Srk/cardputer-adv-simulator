@@ -74,6 +74,7 @@ function licenseNotices(simRoot) {
     'LICENSE-M5Cardputer-UserDemo': join(project, 'tools/LICENSE-M5Cardputer-UserDemo'),
     'LICENSE-esp32sim': join(simRoot, 'LICENSE'),
     'LICENSE-M5Stack': join(project, 'web/assets/LICENSE-M5Stack'),
+    'LICENSE-Octicons': join(project, 'web/assets/LICENSE-Octicons'),
     'LICENSE-Three': join(project, 'node_modules/three/LICENSE'),
   };
   return {
