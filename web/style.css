@@ -71,6 +71,7 @@ h1 b { font-size: .72em; color: var(--orange); letter-spacing: .05em; }
 .toggle, .hinge, .file, .actions { margin-top: 11px; }
 .toggle, .hinge { flex-wrap: wrap; }
 .hinge output, #mic-gain-value { min-width: 39px; text-align: right; font-variant-numeric: tabular-nums; color: var(--orange); }
+#wifi-settings input { min-width: 0; }
 .file { display: grid; grid-template-columns: 51px minmax(0,1fr); align-items: center; gap: 8px; }
 #controls section, nav { border-top: 1px solid var(--line); margin-top: 14px; }
 nav { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; padding: 14px 0; }

@@ -250,11 +250,11 @@ onmessage = async ({ data }) => {
       try {
         const [maskRom] = await Promise.all([loadRom(), loadWasm()]);
         await prepareCard(data.selection);
-        const input = withInput(maskRom, data.flash);
+        const input = withInput(maskRom, data.flash, data.wifi.ssid, data.wifi.password);
         try {
           const error = wasm.cardputer_boot(
             ...input.args, Number(data.selection.key !== 'empty'),
-            Number(data.area), Date.now(), Number(data.virtualWifi),
+            Number(data.area), Date.now(),
           );
           if (error) throw new Error(decoder.decode(bytes(error)));
         } finally {

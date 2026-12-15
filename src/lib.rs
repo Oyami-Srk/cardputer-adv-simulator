@@ -4,6 +4,7 @@ mod board;
 mod tf;
 
 use board::{CardputerAdv, Keyboard, SdImage, SdSpi};
+use esp32s3::wifi::ApConfig;
 use esp_periph::i2s::{PcmPins, PcmSource};
 use esp_soc::{SocBus, Stop};
 use std::cell::RefCell;
@@ -26,7 +27,7 @@ impl Emulator {
         flash: &[u8],
         sd: Option<SdImage>,
         area512: bool,
-        virtual_wifi: bool,
+        wifi: Option<ApConfig>,
     ) -> Result<Self, String> {
         if !looks_merged(flash) {
             return Err(
@@ -47,8 +48,7 @@ impl Emulator {
         machine.console.capture = true;
         machine.load_rom(rom)?;
         machine.write_flash(0, flash)?;
-        if virtual_wifi {
-            let ap = esp32s3::wifi::ApConfig::parse("ssid=virtual-wifi,psk=111111111,chan=6")?;
+        if let Some(ap) = wifi {
             machine.bus.attach_wifi(ap, None)?;
             let tap = esp_soc::netcap::NetTap::default();
             tap.lock().unwrap().enable_live();
@@ -149,23 +149,46 @@ pub unsafe extern "C" fn cardputer_free(ptr: *mut u8, len: usize) {
     drop(unsafe { Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, len)) });
 }
 
+fn wifi_config(ssid: &[u8], password: &[u8]) -> Result<Option<ApConfig>, String> {
+    if ssid.is_empty() && password.is_empty() {
+        return Ok(None);
+    }
+    if !(1..=32).contains(&ssid.len()) || !(8..=63).contains(&password.len()) {
+        return Err("虚拟 Wi-Fi 名称或密码长度无效".into());
+    }
+    let mut ap = ApConfig::parse("chan=6")?;
+    ap.ssid = std::str::from_utf8(ssid).map_err(|e| e.to_string())?.into();
+    ap.psk = Some(
+        std::str::from_utf8(password)
+            .map_err(|e| e.to_string())?
+            .into(),
+    );
+    Ok(Some(ap))
+}
+
 /// Boot the ROM and merged flash image, returning zero or the error length in bytes.
 ///
 /// # Safety
-/// The ROM and flash buffers must be readable for their stated lengths.
+/// All four buffers must be non-null and readable for their stated lengths.
+/// Empty SSID and password buffers disable the virtual access point.
 #[no_mangle]
 pub unsafe extern "C" fn cardputer_boot(
     rom: *const u8,
     rom_len: usize,
     flash: *const u8,
     flash_len: usize,
+    ssid: *const u8,
+    ssid_len: usize,
+    password: *const u8,
+    password_len: usize,
     mount_tf: u32,
     area512: u32,
     now: f64,
-    virtual_wifi: u32,
 ) -> u32 {
     let rom = unsafe { std::slice::from_raw_parts(rom, rom_len) };
     let flash = unsafe { std::slice::from_raw_parts(flash, flash_len) };
+    let ssid = unsafe { std::slice::from_raw_parts(ssid, ssid_len) };
+    let password = unsafe { std::slice::from_raw_parts(password, password_len) };
     esp_soc::host::set_unix_time_ms(now as u64);
     SESSION.with_borrow_mut(|session| {
         // Release the previous VM (including its generated code) before allocating the next.
@@ -176,7 +199,9 @@ pub unsafe extern "C" fn cardputer_boot(
         } else {
             None
         };
-        match Emulator::boot(rom, flash, card, area512 != 0, virtual_wifi != 0) {
+        match wifi_config(ssid, password)
+            .and_then(|wifi| Emulator::boot(rom, flash, card, area512 != 0, wifi))
+        {
             Ok(emulator) => {
                 session.emulator = Some(emulator);
                 0

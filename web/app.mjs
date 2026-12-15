@@ -152,6 +152,20 @@ async function loadFirmware(file) {
   return response.arrayBuffer();
 }
 
+const wifiEnabled = $('virtual-wifi');
+wifiEnabled.onchange = () => { $('wifi-settings').hidden = !wifiEnabled.checked; };
+wifiEnabled.onchange();
+
+function wifiSettings() {
+  if (!wifiEnabled.checked) return { ssid: new Uint8Array(), password: new Uint8Array() };
+  const utf8 = new TextEncoder();
+  const ssid = utf8.encode($('wifi-ssid').value);
+  const password = utf8.encode($('wifi-password').value);
+  if (!ssid.length || ssid.length > 32) throw new Error('Wi-Fi 名称需为 1–32 字节');
+  if (password.length < 8 || password.length > 63) throw new Error('Wi-Fi 密码需为 8–63 字节');
+  return { ssid, password };
+}
+
 async function boot() {
   if (tfEditing()) {
     state('请等 TF 卡操作完成后再启动');
@@ -168,7 +182,7 @@ async function boot() {
   state('正在加载');
   try {
     const area = $('area').checked;
-    const virtualWifi = $('virtual-wifi').checked;
+    const wifi = wifiSettings();
     const selection = tfSelection();
     activateSpeaker();
     lockTfEditor(true);
@@ -186,7 +200,7 @@ async function boot() {
     lastCycles = 0;
     lastWall = performance.now();
     worker.postMessage(
-      { type: 'boot', flash, selection, area, virtualWifi, g0: g0Sources.size > 0 },
+      { type: 'boot', flash, selection, area, wifi, g0: g0Sources.size > 0 },
       [flash.buffer],
     );
   } catch (error) {

@@ -91,8 +91,13 @@
       </details>
       <details>
         <summary>虚拟 Wi-Fi</summary>
-        <p><label class="toggle"><input id="virtual-wifi" type="checkbox" checked> 启动时启用虚拟热点</label></p>
-        <p>SSID <code>virtual-wifi</code> · WPA2 密码 <code>111111111</code> · 仅模拟器内可用</p>
+        <label class="toggle"><input id="virtual-wifi" type="checkbox" checked> 启用虚拟热点</label>
+        <div id="wifi-settings">
+          <label class="file">名称<input id="wifi-ssid" type="text" value="cardputer-sim" autocomplete="off" spellcheck="false"></label>
+          <label class="file">密码<input id="wifi-password" type="text" value="11111111" autocomplete="off" spellcheck="false"></label>
+          <p class="hint">WPA2 · 仅供模拟器使用，请勿填写真实密码。</p>
+        </div>
+        <p class="hint">更改后点击「启动」生效。</p>
       </details>
       <div id="gestures" aria-label="鼠标操作">
         <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 2v9H5M12 11h7M8.5 6v2"/></svg>左键观察</span>
