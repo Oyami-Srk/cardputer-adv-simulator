@@ -192,7 +192,7 @@ async function boot() {
   } catch (error) {
     $('boot').disabled = false;
     $('area').disabled = powered;
-    $('power-switch').disabled = !running;
+    $('power-switch').disabled = false;
     $('pause').disabled = $('reset').disabled = !powered;
     $('save').disabled = !running || deviceCardKey === 'empty';
     lockTfEditor(powered);
@@ -203,8 +203,8 @@ async function boot() {
 function stopOnError(message) {
   stopSpeaker();
   running = powered = false;
-  $('boot').disabled = false;
-  $('pause').disabled = $('reset').disabled = $('save').disabled = $('power-switch').disabled = true;
+  $('boot').disabled = $('power-switch').disabled = false;
+  $('pause').disabled = $('reset').disabled = $('save').disabled = true;
   releaseKeys();
   lockTfEditor(false);
   state(message);
@@ -349,7 +349,8 @@ function reset(down) {
   updateControls();
 }
 function togglePower() {
-  if (!running) return;
+  if ($('power-switch').disabled) return;
+  if (!running) return boot();
   if (!powered && activeArea !== bootedArea) {
     state('双屏配置已更改，请点击「启动」');
     return;
