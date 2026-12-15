@@ -1,0 +1,17 @@
+[package]
+name = "cardputer-sim"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+esp32s3 = { git = "https://github.com/mikroverk/esp32sim.git", rev = "732166c4ce640cbfd4f2b3a27fe711b5cfdfa56c" }
+esp-soc = { git = "https://github.com/mikroverk/esp32sim.git", rev = "732166c4ce640cbfd4f2b3a27fe711b5cfdfa56c" }
+esp-periph = { git = "https://github.com/mikroverk/esp32sim.git", rev = "732166c4ce640cbfd4f2b3a27fe711b5cfdfa56c" }
+serde_json = "1"
+fatfs = { version = "0.3.6", default-features = false, features = ["std", "alloc"] }
+
+[profile.release]
+lto = "thin"

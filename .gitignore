@@ -1,0 +1,17 @@
+# Dependencies and build output
+/.deps/
+/target/
+/dist/
+/node_modules/
+
+# Local firmware, ROM and storage images
+*.elf
+*.exe
+*.bin
+*.img
+*.pcap
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
