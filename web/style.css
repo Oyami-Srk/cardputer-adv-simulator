@@ -132,8 +132,8 @@ summary::after { content: ""; float: right; border-right: 1.5px solid; border-bo
 .network-frames { margin-top: 10px; }
 table { width: 100%; border-collapse: collapse; font: 12px ui-monospace, monospace; }
 th, td { padding: 6px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
-#serial .content { background: #0c0d0deb; }
-pre { margin: 0; height: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #ace8be; font: 13px/1.6 Consolas, monospace; }
+#serial .content { background: #101111; overflow: hidden; padding: 12px; }
+#console { height: 100%; }
 #tf-actions { border: 0; margin: 8px 0 0; padding: 0; min-width: 0; }
 .tf-toolbar { margin-bottom: 8px; }
 .tf-toolbar form { min-width: 0; }

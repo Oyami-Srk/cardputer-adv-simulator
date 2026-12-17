@@ -4,10 +4,12 @@ import { setupWorkspace } from './workspace.mjs';
 import { setupSkybox } from './skybox.mjs';
 import { downloadTfFile, lockTfEditor, receiveTfEdit, setupTfEditor, tfEditing, tfSelection } from './tf-editor.mjs';
 import { activateSpeaker, playSpeaker, setMicrophoneSink, stopSpeaker } from './audio.mjs';
+import { serialMonitor } from './serial.mjs';
 import { addNetworkFrames, clearNetworkFrames } from './network.mjs';
 
 const $ = id => document.getElementById(id);
 const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
+const serial = serialMonitor($('console'));
 setupTfEditor(worker);
 const contexts = [$('lcd'), $('touch')].map(canvas => canvas.getContext('2d', { alpha: false }));
 const pressed = new Map();
@@ -197,7 +199,7 @@ async function boot() {
     stopSpeaker();
     showExternal(area);
     clearPanels();
-    $('console').textContent = '';
+    serial.clear();
     lastCycles = 0;
     lastWall = performance.now();
     worker.postMessage(
@@ -249,11 +251,7 @@ worker.onmessage = ({ data }) => {
       }
     });
     world?.frame(updated);
-    if (data.serial) {
-      const consoleBox = $('console');
-      consoleBox.textContent = (consoleBox.textContent + data.serial).slice(-48000);
-      consoleBox.scrollTop = consoleBox.scrollHeight;
-    }
+    if (data.serial) serial.write(data.serial);
     const now = performance.now();
     if (running && powered && !paused && now - lastWall >= 500) {
       const factor = (data.cycles - lastCycles) / (240000 * (now - lastWall));
@@ -359,6 +357,7 @@ function reset(down) {
     sendTouch(0, 0, false);
     clearPanels();
     stopSpeaker();
+    serial.reset();
     worker.postMessage({ type: 'reset' });
   }
   updateControls();
@@ -377,7 +376,10 @@ function togglePower() {
   releaseKeys();
   sendTouch(0, 0, false);
   powered = !powered;
-  if (!powered) clearPanels();
+  if (!powered) {
+    clearPanels();
+    serial.reset();
+  }
   $('pause').disabled = $('reset').disabled = !powered;
   state(powered ? (paused ? 'paused' : 'running') : 'off');
   lastWall = performance.now();
@@ -412,7 +414,7 @@ function keyboard(event, down) {
     return;
   }
   if (down && (event.target.isContentEditable
-    || event.target.matches?.('input, textarea, select, pre, button')
+    || event.target.matches?.('input, textarea, select, button')
     || event.target.closest?.('#sidebar, .window'))) return;
   const codes = Object.hasOwn(arrows, code) ? [3, arrows[code]]
     : Object.hasOwn(keys, code) ? [keys[code]] : null;
@@ -486,7 +488,7 @@ $('save').onclick = () => {
   $('save').disabled = true;
   worker.postMessage({ type: 'save' });
 };
-$('clear').onclick = () => { $('console').textContent = ''; };
+$('clear').onclick = serial.clear;
 
 function focusDevice() {
   $(flat ? 'screens' : 'world').focus({ preventScroll: true });

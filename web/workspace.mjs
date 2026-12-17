@@ -50,10 +50,6 @@ export function setupWorkspace(focusDevice) {
         place(innerWidth - panel.offsetWidth - 24 - index * 32, 24 + index * 54);
       }
       if (innerWidth < 760) expand(false);
-      if (panel.id === 'serial') {
-        const log = document.getElementById('console');
-        log.scrollTop = log.scrollHeight;
-      }
       focusDevice();
     };
     panel.querySelector('.close').onclick = close;
