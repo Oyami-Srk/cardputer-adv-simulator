@@ -1,3 +1,4 @@
+import { errorText, setText, t } from './i18n.mjs';
 import microphoneWorkletUrl from './mic-worklet.mjs?url&no-inline';
 import speakerWorkletUrl from './speaker-worklet.mjs?url&no-inline';
 
@@ -25,9 +26,9 @@ try {
 
 function updatePitchControl() {
   keepPitch.disabled = !enabled.checked || !pitchSupported;
-  pitchHint.textContent = !pitchSupported ? '当前使用兼容播放，无法保持音调。'
-    : keepPitch.checked ? '低速时放慢节奏，保持原来的音高。'
-      : '低速时音调随节奏降低，减少处理开销。';
+  setText(pitchHint, !pitchSupported ? 'pitchFallback'
+    : keepPitch.checked ? 'pitchOn'
+      : 'pitchOff');
 }
 updatePitchControl();
 keepPitch.onchange = () => {
@@ -43,7 +44,7 @@ export async function activateSpeaker() {
   try {
     audioContext ??= new AudioContext({ latencyHint: 'interactive' });
     if (audioContext.state !== 'running') await audioContext.resume();
-    status.textContent = '';
+    setText(status, '');
     pitchSupported = !!audioContext.audioWorklet;
     updatePitchControl();
     if (audioContext.audioWorklet && !speaker) {
@@ -62,7 +63,7 @@ export async function activateSpeaker() {
     if (audioContext?.state === 'running') {
       pitchSupported = false;
       updatePitchControl();
-    } else status.textContent = '扬声器启动失败 · ' + error.message;
+    } else setText(status, () => t('speakerFailed', errorText(error.message)));
   }
 }
 
@@ -135,19 +136,19 @@ function stopMicrophone() {
   }
   for (const track of input.stream?.getTracks() ?? []) track.stop();
   microphoneSink?.(null);
-  microphoneButton.textContent = '开启麦克风';
+  setText(microphoneButton, 'micOn');
   microphoneButton.setAttribute('aria-pressed', 'false');
-  microphoneStatus.textContent = '';
+  setText(microphoneStatus, '');
 }
 
 async function startMicrophone() {
   const input = {};
   microphone = input;
-  microphoneButton.textContent = '关闭麦克风';
+  setText(microphoneButton, 'micOff');
   microphoneButton.setAttribute('aria-pressed', 'true');
-  microphoneStatus.textContent = '正在请求麦克风权限';
+  setText(microphoneStatus, 'micRequest');
   try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('请通过 localhost 或 HTTPS 打开页面');
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('secure');
     audioContext ??= new AudioContext({ latencyHint: 'interactive' });
     await audioContext.resume();
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -179,11 +180,11 @@ async function startMicrophone() {
         if (microphone === input) stopMicrophone();
       });
     }
-    microphoneStatus.textContent = '麦克风已开启';
+    setText(microphoneStatus, 'micActive');
   } catch (error) {
     if (microphone !== input) return;
     stopMicrophone();
-    microphoneStatus.textContent = '麦克风启动失败 · ' + error.message;
+    setText(microphoneStatus, () => t('micFailed', errorText(error.message)));
   }
 }
 

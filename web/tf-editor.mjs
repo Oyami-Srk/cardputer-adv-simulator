@@ -1,3 +1,5 @@
+import { errorText, setText, t } from './i18n.mjs';
+
 const get = id => document.getElementById(id);
 const panel = get('tf-editor');
 const fields = get('tf-actions');
@@ -32,14 +34,14 @@ export function lockTfEditor(value) {
   updateControls();
   if (locked || empty.checked) {
     entries.replaceChildren();
-    status.textContent = locked ? '关闭模拟设备后可管理 TF 卡' : '卡槽内没有 TF 卡';
+    setText(status, locked ? 'locked' : 'noCard');
   } else if (panel.open && !busy) {
     perform(refresh);
   }
 }
 
 function updateControls() {
-  image.disabled = empty.disabled = busy || locked;
+  get('choose-image').disabled = image.disabled = empty.disabled = busy || locked;
   fields.disabled = busy || locked || empty.checked;
   up.disabled = !directory;
 }
@@ -68,7 +70,7 @@ async function refresh() {
   list.sort((a, b) => Number(b.directory) - Number(a.directory) || a.name.localeCompare(b.name));
   get('tf-path').textContent = '/' + directory;
   entries.replaceChildren(...list.map(row));
-  status.textContent = format + ' · ' + (list.length ? list.length + ' 项' : '空目录');
+  setText(status, () => format + ' · ' + (list.length ? t('items', list.length) : t('emptyDir')));
 }
 
 async function perform(action) {
@@ -78,7 +80,7 @@ async function perform(action) {
   try {
     await action();
   } catch (error) {
-    status.textContent = error.message;
+    setText(status, () => errorText(error.message));
   } finally {
     busy = false;
     updateControls();
@@ -108,7 +110,7 @@ export function downloadTfFile(data, name) {
 function button(text, action) {
   const control = document.createElement('button');
   control.type = 'button';
-  control.textContent = text;
+  setText(control, text);
   control.onclick = () => perform(action);
   return control;
 }
@@ -118,27 +120,27 @@ function row({ name, directory: isDirectory, size }) {
   const description = document.createElement('div');
   const path = pathTo(name);
   if (isDirectory) {
-    description.append(button(name + '/', () => openDirectory(path)));
+    description.append(button(() => name + '/', () => openDirectory(path)));
   } else {
     const title = document.createElement('strong');
     title.textContent = name;
     const meta = document.createElement('small');
-    meta.textContent = size.toLocaleString() + ' 字节';
+    setText(meta, () => t('size', size));
     description.append(title, meta);
   }
   const actions = document.createElement('div');
   if (!isDirectory) {
-    actions.append(button('下载', async () => downloadTfFile(await request(operation.read, path), name)));
+    actions.append(button('download', async () => downloadTfFile(await request(operation.read, path), name)));
   }
   actions.append(
-    button('重命名', async () => {
-      const next = prompt('新名称', name);
+    button('rename', async () => {
+      const next = prompt(t('newName'), name);
       if (next === null || next === name) return;
       await request(operation.rename, path, next);
       await refresh();
     }),
-    button('删除', async () => {
-      if (!confirm('删除 ' + name + '？')) return;
+    button('delete', async () => {
+      if (!confirm(t('confirmDelete', name))) return;
       await request(operation.remove, path);
       await refresh();
     }),
@@ -158,7 +160,11 @@ export function setupTfEditor(worker) {
     entries.replaceChildren();
     lockTfEditor(locked);
   };
+  get('choose-image').onclick = () => image.click();
+  get('choose-upload').onclick = () => upload.click();
   image.addEventListener('change', () => {
+    const file = image.files[0];
+    setText(get('image-name'), file ? () => file.name : 'defaultImage');
     revision++;
     selectionChanged();
   });
@@ -173,20 +179,21 @@ export function setupTfEditor(worker) {
     const failed = [];
     for (const file of files) {
       try {
-        if (file.size > 256 * 1024 * 1024) throw new Error('文件超过 256 MiB');
+        if (file.size > 256 * 1024 * 1024) throw new Error('largeFile');
         await request(operation.upload, pathTo(file.name), file);
       } catch (error) {
-        failed.push(file.name + ' · ' + error.message);
+        failed.push({ name: file.name, message: error.message });
       }
     }
     await refresh();
-    if (failed.length) status.textContent = failed.join('；');
+    if (failed.length) setText(status, () => failed.map(({ name, message }) =>
+      name + ' · ' + errorText(message)).join(' · '));
   });
   get('tf-mkdir').onsubmit = event => {
     event.preventDefault();
     perform(async () => {
       const name = folder.value;
-      if (name.includes('/')) throw new Error('请输入单个文件夹名称');
+      if (name.includes('/')) throw new Error('singleFolder');
       await request(operation.mkdir, pathTo(name));
       folder.value = '';
       await refresh();

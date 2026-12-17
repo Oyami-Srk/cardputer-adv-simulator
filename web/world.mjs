@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 import { createStudy } from './study.mjs';
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -75,7 +76,7 @@ export async function createWorld(host, panels, input) {
   function addParts(model, parent, surfaces) {
     for (const [name, surface] of Object.entries(surfaces)) {
       const mesh = model.getObjectByName(name);
-      if (!mesh?.isMesh) throw new Error(`模型缺少部件 ${name}`);
+      if (!mesh?.isMesh) throw new Error(`Missing mesh: ${name}`);
       const geometry = mesh.geometry.applyMatrix4(mesh.matrixWorld);
       parts[name] = cadPart(name, geometry, surface, prints);
       parent.add(parts[name]);
@@ -342,7 +343,8 @@ export async function createWorld(host, panels, input) {
       const hit = pick(event);
       const action = hit?.object.userData.action;
       canvas.style.cursor = action ? 'pointer' : 'grab';
-      canvas.title = ({ power:'电源开关', reset:'复位', g0:'G0 启动键', touch:'外屏触摸' })[action] ?? '';
+      const label = { power: 'power', reset: 'reset', g0: 'g0Key', touch: 'touchInput' }[action];
+      canvas.title = label ? t(label) : '';
     }
   });
   function release(event) {

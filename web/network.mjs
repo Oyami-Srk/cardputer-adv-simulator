@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 const panel = document.getElementById('network');
 const status = document.getElementById('network-status');
 const body = document.getElementById('network-frames');
@@ -77,16 +78,16 @@ function endpoints(data) {
 function render() {
   clear.disabled = !frames.length && !discarded;
   download.disabled = !frames.length;
-  status.textContent = frames.length ? '保留 ' + frames.length + ' 帧' : '暂无网络帧';
-  if (frames.length > DISPLAY_LIMIT) status.textContent += ' · 显示最近 ' + DISPLAY_LIMIT + ' 帧';
-  if (discarded) status.textContent += ' · 丢弃 ' + discarded + ' 帧';
+  status.textContent = frames.length ? t('retained', frames.length) : t('noFrames');
+  if (frames.length > DISPLAY_LIMIT) status.textContent += ' · ' + t('latest', DISPLAY_LIMIT);
+  if (discarded) status.textContent += ' · ' + t('dropped', discarded);
   if (!panel.open) return;
 
   const rows = document.createDocumentFragment();
   for (const { direction, timestamp, data } of frames.slice(-DISPLAY_LIMIT).reverse()) {
     const row = document.createElement('tr');
     const time = (timestamp / 1_000_000).toFixed(6);
-    for (const value of [time, direction === 0 ? '固件发出' : '固件收到', ...endpoints(data), data.byteLength]) {
+    for (const value of [time, t(direction === 0 ? 'outgoing' : 'incoming'), ...endpoints(data), data.byteLength]) {
       row.insertCell().textContent = value;
     }
     rows.append(row);
@@ -94,7 +95,9 @@ function render() {
   body.replaceChildren(rows);
 }
 
+document.addEventListener('localechange', render);
 panel.addEventListener('toggle', render);
+render();
 clear.onclick = clearNetworkFrames;
 download.onclick = () => {
   const snapLength = 65535;

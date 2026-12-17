@@ -20,10 +20,10 @@ const previousPixels = [null, null];
 
 async function instantiateWasm() {
   const response = await fetch(wasmUrl);
-  if (!response.ok) throw new Error('无法加载 cardputer.wasm（HTTP ' + response.status + '）');
+  if (!response.ok) throw new Error(`wasmFailed ${response.status}`);
   const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
   if (mime !== 'application/wasm') {
-    throw new Error('服务器必须以 application/wasm 提供 cardputer.wasm');
+    throw new Error('wasmMime');
   }
   const { instance } = await WebAssembly.instantiateStreaming(response, { env: jit.imports });
   wasm = instance.exports;
@@ -46,7 +46,7 @@ async function fetchRom() {
 function loadRom() {
   romLoad ??= fetchRom().catch(() => fetchRom()).catch(cause => {
     romLoad = undefined;
-    throw new Error('ESP32-S3 ROM 加载失败，请刷新页面后重试', { cause });
+    throw new Error('romFailed', { cause });
   });
   return romLoad;
 }
@@ -70,7 +70,7 @@ function withInput(...arrays) {
 async function prepareCard({ key, file, area }) {
   if (key === 'empty' || key === cardKey) return;
   if (file && (!file.size || file.size > 256 * 1024 * 1024 || file.size % 512)) {
-    throw new Error('TF 镜像须为完整的 512 字节扇区，且不超过 256 MiB');
+    throw new Error('invalidImage');
   }
   const data = file ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array();
   const input = withInput(data);
@@ -89,12 +89,12 @@ const utf8 = new TextEncoder();
 const tfErrors = new TextDecoder();
 async function editCard({ selection, operation, path, data }) {
   if (powered || booting || editingCard) {
-    postMessage({ type: 'tf-edit', error: '请关闭模拟设备后再管理 TF 卡' });
+    postMessage({ type: 'tf-edit', error: 'locked' });
     return;
   }
   editingCard = true;
   try {
-    if (selection.key === 'empty') throw new Error('卡槽内没有 TF 卡');
+    if (selection.key === 'empty') throw new Error('noCard');
     await loadWasm();
     await prepareCard(selection);
     if (operation === 'image') {
@@ -243,7 +243,7 @@ onmessage = async ({ data }) => {
   }
   try {
     if (data.type === 'boot') {
-      if (editingCard) throw new Error('请等 TF 卡操作完成后再启动');
+      if (editingCard) throw new Error('tfWait');
       powered = false;
       booting = true;
       const id = ++generation;
@@ -284,7 +284,7 @@ onmessage = async ({ data }) => {
         if (!paused) sampleTilt(true);
       } else {
         if (data.on && (editingCard || (deviceCardKey !== 'empty' && deviceCardKey !== cardKey))) {
-          throw new Error('TF 卡已更换，请点击「启动」');
+          throw new Error('tfChanged');
         }
         powered = data.on;
         if (powered) resetDevice();

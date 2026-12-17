@@ -1,3 +1,4 @@
+import { errorText, setText } from './i18n.mjs';
 import demoUrl from '@cardputer/demo?url';
 import { setupWorkspace } from './workspace.mjs';
 import { setupSkybox } from './skybox.mjs';
@@ -31,7 +32,7 @@ setMicrophoneSink((samples, rate) => {
   }
 });
 
-function state(message) { $('status').textContent = message; }
+function state(message) { setText($('status'), () => errorText(message)); }
 const collapse = setupWorkspace(focusDevice);
 const quick = $('quick-menu');
 const poseButton = $('quick-pose');
@@ -144,11 +145,11 @@ $('use-demo').onclick = () => {
 
 async function loadFirmware(file) {
   if (file) {
-    if (!file.name.toLowerCase().endsWith('.bin')) throw new Error('请选择合并固件（.bin）');
+    if (!file.name.toLowerCase().endsWith('.bin')) throw new Error('firmwareType');
     return file.arrayBuffer();
   }
   const response = await fetch(demoUrl);
-  if (!response.ok) throw new Error(`默认固件加载失败（HTTP ${response.status}）`);
+  if (!response.ok) throw new Error(`demoFailed ${response.status}`);
   return response.arrayBuffer();
 }
 
@@ -161,14 +162,14 @@ function wifiSettings() {
   const utf8 = new TextEncoder();
   const ssid = utf8.encode($('wifi-ssid').value);
   const password = utf8.encode($('wifi-password').value);
-  if (!ssid.length || ssid.length > 32) throw new Error('Wi-Fi 名称需为 1–32 字节');
-  if (password.length < 8 || password.length > 63) throw new Error('Wi-Fi 密码需为 8–63 字节');
+  if (!ssid.length || ssid.length > 32) throw new Error('ssidSize');
+  if (password.length < 8 || password.length > 63) throw new Error('passwordSize');
   return { ssid, password };
 }
 
 async function boot() {
   if (tfEditing()) {
-    state('请等 TF 卡操作完成后再启动');
+    state('tfWait');
     return;
   }
   canceled = false;
@@ -179,7 +180,7 @@ async function boot() {
   $('reset').disabled = true;
   $('save').disabled = true;
   $('power-switch').disabled = true;
-  state('正在加载');
+  state('loading');
   try {
     const area = $('area').checked;
     const wifi = wifiSettings();
@@ -228,10 +229,10 @@ worker.onmessage = ({ data }) => {
   if (data.type === 'booted') {
     clearNetworkFrames();
     running = powered = true;
-    $('pause').textContent = '暂停';
+    setText($('pause'), 'pause');
     $('boot').disabled = $('pause').disabled = $('reset').disabled = $('power-switch').disabled = false;
     $('save').disabled = deviceCardKey === 'empty';
-    state('WASM 正在运行');
+    state('running');
     collapse();
     updateControls();
     focusDevice();
@@ -268,7 +269,7 @@ worker.onmessage = ({ data }) => {
     receiveTfEdit(data);
   } else if (data.type === 'tf') {
     try {
-      if (!data.image.length) throw new Error('卡槽内没有 TF 卡');
+      if (!data.image.length) throw new Error('noCard');
       downloadTfFile(data.image, 'cardputer-tf.img');
     } catch (error) {
       state(error.message);
@@ -279,8 +280,8 @@ worker.onmessage = ({ data }) => {
 };
 worker.onerror = event => {
   canceled = true;
-  receiveTfEdit({ error: event.message || 'Worker 通信失败' });
-  stopOnError(event.message || 'WASM Worker 启动失败');
+  receiveTfEdit({ error: event.message || 'workerLost' });
+  stopOnError(event.message || 'workerFailed');
 };
 
 const keys = {
@@ -309,12 +310,12 @@ function updateControls(codes = activeCodes()) {
   $('area').disabled = powered || $('boot').disabled;
   world?.controls(codes, powered, resetHeld, g0Sources.size > 0);
   $('power-switch').setAttribute('aria-pressed', powered);
-  $('power-switch').textContent = powered ? '电源 · 开' : '电源 · 关';
+  setText($('power-switch'), powered ? 'powerOn' : 'powerOff');
   $('gpio0').setAttribute('aria-pressed', g0Sources.size > 0);
   const latched = g0Sources.has('latched');
-  $('gpio0').textContent = latched ? '抬起 G0' : '按下 G0';
+  setText($('gpio0'), latched ? 'releaseG0' : 'pressG0');
   $('quick-g0').setAttribute('aria-pressed', latched);
-  $('quick-g0').querySelector('span').textContent = $('gpio0').textContent;
+  setText($('quick-g0').querySelector('span'), latched ? 'releaseG0' : 'pressG0');
 }
 function releaseKeys() {
   pendingShift = undefined;
@@ -366,11 +367,11 @@ function togglePower() {
   if ($('power-switch').disabled) return;
   if (!running) return boot();
   if (!powered && activeArea !== bootedArea) {
-    state('双屏配置已更改，请点击「启动」');
+    state('areaChanged');
     return;
   }
   if (!powered && (tfEditing() || tfSelection().key !== deviceCardKey)) {
-    state(tfEditing() ? '请等 TF 卡操作完成' : 'TF 卡已更换，请点击「启动」');
+    state(tfEditing() ? 'tfBusy' : 'tfChanged');
     return;
   }
   releaseKeys();
@@ -378,7 +379,7 @@ function togglePower() {
   powered = !powered;
   if (!powered) clearPanels();
   $('pause').disabled = $('reset').disabled = !powered;
-  state(powered ? (paused ? '已暂停' : 'WASM 正在运行') : '电源已关闭');
+  state(powered ? (paused ? 'paused' : 'running') : 'off');
   lastWall = performance.now();
   stopSpeaker();
   worker.postMessage({ type: 'power', on: powered });
@@ -466,8 +467,8 @@ $('boot').onclick = boot;
 $('pause').onclick = () => {
   paused = !paused;
   if (paused) stopSpeaker();
-  $('pause').textContent = paused ? '继续' : '暂停';
-  state(paused ? '已暂停' : 'WASM 正在运行');
+  setText($('pause'), paused ? 'resume' : 'pause');
+  state(paused ? 'paused' : 'running');
   lastWall = performance.now();
   worker.postMessage({ type: 'pause', pause: paused });
   focusDevice();
@@ -479,7 +480,7 @@ $('reset').onclick = () => {
 };
 $('save').onclick = () => {
   if (tfEditing() || tfSelection().key !== deviceCardKey) {
-    state('请在「TF 卡文件」中导出所选镜像');
+    state('tfExport');
     return;
   }
   $('save').disabled = true;
@@ -505,7 +506,7 @@ function setFlat(enabled) {
   $('lock-hint').hidden = flat;
   $('center').hidden = flat;
   $('flat-view').setAttribute('aria-pressed', String(flat));
-  $('flat-view').querySelector('span').textContent = flat ? '返回 3D 模式' : '平面模式';
+  setText($('flat-view').querySelector('span'), flat ? 'back3d' : 'flat');
   showExternal(activeArea);
   if (!flat) world?.resize();
 }
@@ -579,10 +580,10 @@ async function loadWorld() {
     console.error(error);
     setFlat(true);
     $('flat-view').disabled = true;
-    $('flat-view').querySelector('span').textContent = '3D 加载失败，已切换平面模式';
+    setText($('flat-view').querySelector('span'), 'no3d');
   }
 }
 loadWorld();
 
 showExternal($('area').checked);
-state('准备就绪');
+state('ready');

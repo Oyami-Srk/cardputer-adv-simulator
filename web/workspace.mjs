@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs';
 export function setupWorkspace(focusDevice) {
   const sidebar = document.getElementById('sidebar');
   const drawer = document.getElementById('drawer');
@@ -6,10 +7,14 @@ export function setupWorkspace(focusDevice) {
   function raise(panel) {
     panel.style.zIndex = ++layer;
   }
+  function updateLabel() {
+    drawer.setAttribute('aria-label', t(controls.hidden ? 'expand' : 'collapse'));
+  }
+  document.addEventListener('localechange', updateLabel);
   function expand(open) {
     controls.hidden = !open;
     drawer.setAttribute('aria-expanded', String(open));
-    drawer.setAttribute('aria-label', open ? '收起侧栏' : '展开侧栏');
+    updateLabel();
     if (open) raise(sidebar);
   }
   sidebar.addEventListener('pointerdown', () => raise(sidebar));

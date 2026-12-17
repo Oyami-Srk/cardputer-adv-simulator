@@ -1,185 +1,195 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cardputer ADV</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
 <link rel="stylesheet" href="style.css">
 <main>
-  <section id="world" tabindex="0" aria-label="Cardputer ADV 三维工作台">
-    <div class="stage-status" id="stage-status" role="status">正在加载 3D 模型</div>
+  <section id="world" tabindex="0" data-i18n-label="workspace">
+    <div class="stage-status" id="stage-status" role="status" data-i18n="loadingModel"></div>
   </section>
-  <section id="screens" class="screens" tabindex="0" aria-label="模拟显示器" hidden>
-    <figure><canvas id="lcd" width="240" height="135"></canvas><figcaption>板载屏 · 240 × 135</figcaption></figure>
-    <figure id="external"><canvas id="touch" width="320" height="240"></canvas><figcaption>触摸外屏 · 320 × 240</figcaption></figure>
+  <section id="screens" class="screens" tabindex="0" data-i18n-label="screens" hidden>
+    <figure><canvas id="lcd" width="240" height="135"></canvas><figcaption data-i18n="lcd"></figcaption></figure>
+    <figure id="external"><canvas id="touch" width="320" height="240"></canvas><figcaption data-i18n="touch"></figcaption></figure>
   </section>
 
-  <aside id="sidebar" aria-label="模拟器侧栏">
+  <aside id="sidebar" data-i18n-label="sidebar">
     <header>
-      <button id="drawer" aria-controls="controls" aria-expanded="false" aria-label="展开侧栏">
+      <button id="drawer" aria-controls="controls" aria-expanded="false" data-i18n-label="expand">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 5v14M6.8 9h.4m-.4 3h.4"/></svg>
       </button>
       <div>
         <h1>Cardputer <b>ADV</b></h1>
-        <output id="status" aria-live="polite">准备启动</output>
+        <output id="status" aria-live="polite" data-i18n="ready"></output>
       </div>
-      <a id="github" href="https://github.com/Oyami-Srk/cardputer-adv-simulator" target="_blank" rel="noopener noreferrer" title="在 GitHub 查看项目" aria-label="在 GitHub 查看项目（新标签页）">
+      <a id="github" href="https://github.com/Oyami-Srk/cardputer-adv-simulator" target="_blank" rel="noopener noreferrer" data-i18n-title="github" data-i18n-label="githubLabel">
         <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>
       </a>
     </header>
     <div id="controls" hidden>
-      <div class="quick">
-        <button id="flat-view" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM8 21h8m-4-4v4"/></svg><span>平面模式</span></button>
-        <button id="center" aria-label="模型居中" title="模型居中"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button>
+      <div id="language" role="group" data-i18n-label="language">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <button value="zh-CN" lang="zh-CN">简体中文</button>
+        <button value="en" lang="en">English</button>
       </div>
-      <label class="toggle" title="关闭设备后可切换，点击启动应用新配置"><input id="area" type="checkbox">AREA512 双屏</label>
-      <label id="hinge-control" class="hinge">外屏铰链 <input id="hinge" type="range" min="0" max="120" value="120"><output id="angle" for="hinge">120°</output></label>
-      <section aria-label="启动设置">
+      <div class="quick">
+        <button id="flat-view" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v13H3zM8 21h8m-4-4v4"/></svg><span data-i18n="flat"></span></button>
+        <button id="center" data-i18n-label="center" data-i18n-title="center"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg></button>
+      </div>
+      <label class="toggle" data-i18n-title="areaHint"><input id="area" type="checkbox"><span data-i18n="dual"></span></label>
+      <label id="hinge-control" class="hinge"><span data-i18n="hinge"></span> <input id="hinge" type="range" min="0" max="120" value="120"><output id="angle" for="hinge">120°</output></label>
+      <section data-i18n-label="startup">
         <div class="actions">
-          <button id="choose-firmware">选择固件</button>
-          <button id="use-demo" hidden>恢复默认</button>
+          <button id="choose-firmware" data-i18n="choose"></button>
+          <button id="use-demo" hidden data-i18n="restore"></button>
           <input id="firmware" type="file" accept=".bin" hidden>
         </div>
         <small id="firmware-name" aria-live="polite">M5Stack User Demo ADV-V0.3</small>
         <div class="actions">
-          <button id="boot" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>启动</button>
-          <button id="pause" disabled>暂停</button>
-          <button id="reset" disabled>重启</button>
+          <button id="boot" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><span data-i18n="boot"></span></button>
+          <button id="pause" disabled data-i18n="pause"></button>
+          <button id="reset" disabled data-i18n="restart"></button>
         </div>
         <div class="actions">
-          <button id="power-switch" aria-pressed="false">电源开关</button>
-          <button id="gpio0" aria-pressed="false">按住 G0</button>
+          <button id="power-switch" aria-pressed="false" data-i18n="power"></button>
+          <button id="gpio0" aria-pressed="false" data-i18n="pressG0"></button>
         </div>
       </section>
-      <nav aria-label="工具窗口">
-        <button aria-controls="tf-editor" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V8l5-5h9v18zM11 6v4m3-4v4m3-4v4"/></svg>TF 卡文件</button>
-        <button aria-controls="network" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>网络监控</button>
-        <button aria-controls="serial" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></svg>串口</button>
+      <nav data-i18n-label="tools">
+        <button aria-controls="tf-editor" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V8l5-5h9v18zM11 6v4m3-4v4m3-4v4"/></svg><span data-i18n="files"></span></button>
+        <button aria-controls="network" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span data-i18n="network"></span></button>
+        <button aria-controls="serial" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></svg><span data-i18n="serial"></span></button>
       </nav>
       <details>
-        <summary>TF 卡</summary>
-        <label class="file">TF 镜像<input id="sd" type="file" accept=".img,.bin"></label>
-        <label class="toggle"><input id="noSd" type="checkbox">空卡槽</label>
-        <button id="save" disabled>保存 TF</button>
+        <summary data-i18n="card"></summary>
+        <div class="actions">
+          <button id="choose-image" data-i18n="chooseImage"></button>
+          <input id="sd" type="file" accept=".img,.bin" hidden>
+        </div>
+        <small id="image-name" data-i18n="defaultImage"></small>
+        <label class="toggle"><input id="noSd" type="checkbox"><span data-i18n="emptySlot"></span></label>
+        <button id="save" disabled data-i18n="saveCard"></button>
       </details>
       <details id="appearance">
-        <summary>外观</summary>
-        <canvas id="sky-preview" width="560" height="280" aria-label="当前全景图预览"></canvas>
+        <summary data-i18n="appearance"></summary>
+        <canvas id="sky-preview" width="560" height="280" data-i18n-label="preview"></canvas>
         <div id="sky-name"></div>
         <div class="actions">
           <input id="sky-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-          <button id="sky-choose" disabled>替换天空盒</button>
-          <button id="sky-default" disabled>恢复默认</button>
+          <button id="sky-choose" disabled data-i18n="skyChoose"></button>
+          <button id="sky-default" disabled data-i18n="restore"></button>
         </div>
-        <p class="hint">推荐 2:1 全景图（JPG、PNG、WebP）。仅保存在当前浏览器。</p>
+        <p class="hint" data-i18n="skyHint"></p>
         <output class="hint" id="sky-status" aria-live="polite"></output>
       </details>
       <details>
-        <summary>IMU 体感</summary>
-        <label class="toggle"><input id="tilt-mode" type="checkbox">左键拖动倾斜机身</label>
-        <p class="hint">也可按住左 Shift 拖动。松开保持姿态，右 Shift 对应机身 Aa 键。</p>
-        <label class="hinge">横滚<input id="roll" type="range" min="-180" max="180" value="0"><output id="roll-value" for="roll">0°</output></label>
-        <label class="hinge">俯仰<input id="pitch" type="range" min="-90" max="90" value="0"><output id="pitch-value" for="pitch">0°</output></label>
-        <button id="level">回正机身</button>
+        <summary data-i18n="imu"></summary>
+        <label class="toggle"><input id="tilt-mode" type="checkbox"><span data-i18n="tilt"></span></label>
+        <p class="hint" data-i18n="tiltHint"></p>
+        <label class="hinge"><span data-i18n="roll"></span><input id="roll" type="range" min="-180" max="180" value="0"><output id="roll-value" for="roll">0°</output></label>
+        <label class="hinge"><span data-i18n="pitch"></span><input id="pitch" type="range" min="-90" max="90" value="0"><output id="pitch-value" for="pitch">0°</output></label>
+        <button id="level" data-i18n="level"></button>
       </details>
       <details>
-        <summary>音频</summary>
-        <label class="toggle"><input id="speaker-enabled" type="checkbox" checked>播放扬声器</label>
-        <label class="toggle"><input id="keep-pitch" type="checkbox" checked aria-describedby="pitch-hint">保持音调</label>
-        <p class="hint" id="pitch-hint">低速时放慢节奏，保持原来的音高。</p>
+        <summary data-i18n="audio"></summary>
+        <label class="toggle"><input id="speaker-enabled" type="checkbox" checked><span data-i18n="speaker"></span></label>
+        <label class="toggle"><input id="keep-pitch" type="checkbox" checked aria-describedby="pitch-hint"><span data-i18n="keepPitch"></span></label>
+        <p class="hint" id="pitch-hint" data-i18n="pitchOn"></p>
         <output class="hint" id="audio-status" aria-live="polite"></output>
-        <label class="toggle">麦克风增益
+        <label class="toggle"><span data-i18n="gain"></span>
           <input id="mic-gain" type="range" min="-48" max="0" step="1" value="-35">
           <output id="mic-gain-value" for="mic-gain">-35 dB</output>
         </label>
-        <p><button id="microphone" type="button" aria-pressed="false">开启麦克风</button>
+        <p><button id="microphone" type="button" aria-pressed="false" data-i18n="micOn"></button>
           <output id="mic-status" aria-live="polite"></output></p>
       </details>
       <details>
-        <summary>虚拟 Wi-Fi</summary>
-        <label class="toggle"><input id="virtual-wifi" type="checkbox" checked> 启用虚拟热点</label>
+        <summary data-i18n="wifi"></summary>
+        <label class="toggle"><input id="virtual-wifi" type="checkbox" checked> <span data-i18n="hotspot"></span></label>
         <div id="wifi-settings">
-          <label class="file">名称<input id="wifi-ssid" type="text" value="cardputer-sim" autocomplete="off" spellcheck="false"></label>
-          <label class="file">密码<input id="wifi-password" type="text" value="11111111" autocomplete="off" spellcheck="false"></label>
-          <p class="hint">WPA2 · 仅供模拟器使用，请勿填写真实密码。</p>
+          <label class="file"><span data-i18n="ssid"></span><input id="wifi-ssid" type="text" value="cardputer-sim" autocomplete="off" spellcheck="false"></label>
+          <label class="file"><span data-i18n="password"></span><input id="wifi-password" type="text" value="11111111" autocomplete="off" spellcheck="false"></label>
+          <p class="hint" data-i18n="wifiHint"></p>
         </div>
-        <p class="hint">更改后点击「启动」生效。</p>
+        <p class="hint" data-i18n="apply"></p>
       </details>
-      <div id="gestures" aria-label="鼠标操作">
-        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 2v9H5M12 11h7M8.5 6v2"/></svg>左键观察</span>
-        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 6v5M9 8.5h6"/></svg>中键平移</span>
-        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 6v6m-2-4 2-2 2 2m-4 2 2 2 2-2"/></svg>滚轮缩放</span>
-        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 2v9H5M12 11h7M15.5 6v2"/></svg>右键选单</span>
+      <div id="gestures" data-i18n-label="mouse">
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 2v9H5M12 11h7M8.5 6v2"/></svg><span data-i18n="orbit"></span></span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 6v5M9 8.5h6"/></svg><span data-i18n="pan"></span></span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 6v6m-2-4 2-2 2 2m-4 2 2 2 2-2"/></svg><span data-i18n="zoom"></span></span>
+        <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7v6a7 7 0 1 0 14 0V9a7 7 0 0 0-7-7zM12 2v9H5M12 11h7M15.5 6v2"/></svg><span data-i18n="menu"></span></span>
       </div>
-      <p class="hint" id="lock-hint">右键长按键帽，左键或右键点同一键释放。</p>
-      <p class="hint">左 Alt 代替 Fn，F10 按住 G0，F12 复位。</p>
+      <p class="hint" id="lock-hint" data-i18n="lockHint"></p>
+      <p class="hint" data-i18n="shortcuts"></p>
     </div>
   </aside>
-  <details id="tf-editor" class="window" aria-label="TF 卡文件">
-    <summary hidden>TF 卡文件</summary>
-    <header><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V8l5-5h9v18zM11 6v4m3-4v4m3-4v4"/></svg><strong>TF 卡文件</strong>
-      <button class="close" aria-label="关闭TF 卡文件"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+  <details id="tf-editor" class="window" data-i18n-label="files">
+    <summary hidden data-i18n="files"></summary>
+    <header><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V8l5-5h9v18zM11 6v4m3-4v4m3-4v4"/></svg><strong data-i18n="files"></strong>
+      <button class="close" data-i18n-label="closeFiles"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
     </header>
     <div class="content">
         <output id="tf-status" aria-live="polite"></output>
         <fieldset id="tf-actions">
           <div class="tf-toolbar">
-            <button id="tf-up" type="button" disabled>上一级</button>
+            <button id="tf-up" type="button" disabled data-i18n="up"></button>
             <code id="tf-path">/</code>
-            <button id="tf-export" type="button">导出镜像</button>
+            <button id="tf-export" type="button" data-i18n="exportImage"></button>
           </div>
           <div class="tf-toolbar">
-            <label>上传文件 <input id="tf-upload" type="file" multiple></label>
+            <button id="choose-upload" data-i18n="upload"></button>
+            <input id="tf-upload" type="file" multiple hidden>
             <form id="tf-mkdir">
-              <input id="tf-folder" type="text" required aria-label="新文件夹名称" placeholder="新文件夹名称">
-              <button type="submit">新建文件夹</button>
+              <input id="tf-folder" type="text" required data-i18n-label="folderName" data-i18n-placeholder="folderName">
+              <button type="submit" data-i18n="mkdir"></button>
             </form>
           </div>
-          <ul id="tf-entries" aria-label="当前目录内容"></ul>
+          <ul id="tf-entries" data-i18n-label="contents"></ul>
         </fieldset>
     </div>
   </details>
-  <details id="network" class="window" aria-label="网络监控">
-    <summary hidden>网络监控</summary>
-    <header><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong>网络监控</strong>
-      <button class="close" aria-label="关闭网络监控"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+  <details id="network" class="window" data-i18n-label="network">
+    <summary hidden data-i18n="network"></summary>
+    <header><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><strong data-i18n="network"></strong>
+      <button class="close" data-i18n-label="closeNetwork"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
     </header>
     <div class="content">
       <div class="network-actions">
-        <output id="network-status">暂无网络帧</output>
-        <button id="network-clear" type="button" disabled>清空</button>
-        <button id="network-export" type="button" disabled>下载 PCAP</button>
+        <output id="network-status"></output>
+        <button id="network-clear" type="button" disabled data-i18n="clear"></button>
+        <button id="network-export" type="button" disabled data-i18n="pcap"></button>
       </div>
-      <div class="network-frames" tabindex="0" aria-label="最近的网络帧">
+      <div class="network-frames" tabindex="0" data-i18n-label="recent">
         <table>
-          <thead><tr><th scope="col">模拟时间（秒）</th><th scope="col">方向</th><th scope="col">协议</th><th scope="col">源</th><th scope="col">目标</th><th scope="col">字节</th></tr></thead>
+          <thead><tr><th scope="col" data-i18n="time"></th><th scope="col" data-i18n="direction"></th><th scope="col" data-i18n="protocol"></th><th scope="col" data-i18n="source"></th><th scope="col" data-i18n="destination"></th><th scope="col" data-i18n="bytes"></th></tr></thead>
           <tbody id="network-frames"></tbody>
         </table>
       </div>
     </div>
   </details>
-  <details id="serial" class="window" aria-label="串口">
-    <summary hidden>串口</summary>
-    <header><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></svg><strong>串口</strong><button id="clear">清空</button>
-      <button class="close" aria-label="关闭串口"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+  <details id="serial" class="window" data-i18n-label="serial">
+    <summary hidden data-i18n="serial"></summary>
+    <header><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></svg><strong data-i18n="serial"></strong><button id="clear" data-i18n="clear"></button>
+      <button class="close" data-i18n-label="closeSerial"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
     </header>
     <div class="content">
-      <pre id="console" tabindex="0" aria-label="串口输出"></pre>
+      <pre id="console" tabindex="0" data-i18n-label="serialLog"></pre>
     </div>
   </details>
-  <div id="quick-menu" role="group" aria-label="快速选单" hidden>
-    <button id="quick-reset" disabled>Reset <kbd>F12</kbd></button>
-    <button id="quick-g0" aria-pressed="false"><span>按下 G0</span><kbd>F10</kbd></button>
-    <button id="quick-pose" aria-expanded="false" aria-controls="pose-menu">姿态
+  <div id="quick-menu" role="group" data-i18n-label="quick" hidden>
+    <button id="quick-reset" disabled><span data-i18n="reset"></span> <kbd>F12</kbd></button>
+    <button id="quick-g0" aria-pressed="false"><span data-i18n="pressG0"></span><kbd>F10</kbd></button>
+    <button id="quick-pose" aria-expanded="false" aria-controls="pose-menu"><span data-i18n="pose"></span>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
     </button>
-    <div id="pose-menu" role="group" aria-label="机身姿态" hidden>
-      <button data-roll="0" data-pitch="0">重置 · 正面朝上</button>
-      <button data-roll="180" data-pitch="0">背面朝上</button>
-      <button data-roll="-90" data-pitch="0">左侧朝下</button>
-      <button data-roll="90" data-pitch="0">右侧朝下</button>
-      <button data-roll="0" data-pitch="-90">屏幕端朝下</button>
-      <button data-roll="0" data-pitch="90">键盘端朝下</button>
+    <div id="pose-menu" role="group" data-i18n-label="poses" hidden>
+      <button data-roll="0" data-pitch="0" data-i18n="faceUp"></button>
+      <button data-roll="180" data-pitch="0" data-i18n="backUp"></button>
+      <button data-roll="-90" data-pitch="0" data-i18n="leftDown"></button>
+      <button data-roll="90" data-pitch="0" data-i18n="rightDown"></button>
+      <button data-roll="0" data-pitch="-90" data-i18n="screenDown"></button>
+      <button data-roll="0" data-pitch="90" data-i18n="keysDown"></button>
     </div>
   </div>
 </main>
